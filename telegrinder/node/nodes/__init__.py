@@ -39,7 +39,7 @@ from telegrinder.node.nodes.managed_bot import (
     ManagedBotCreatedBotName,
     ManagedBotCreatedBotUsername,
 )
-from telegrinder.node.nodes.me import BotUsername, Me
+from telegrinder.node.nodes.me import BotId, BotUsername, Me
 from telegrinder.node.nodes.message_entities import MessageEntities
 from telegrinder.node.nodes.payload import Payload, PayloadData, PayloadSerializer
 from telegrinder.node.nodes.reply_message import ReplyMessage
@@ -54,6 +54,7 @@ __all__ = (
     "Attachment",
     "Audio",
     "BaseTranslator",
+    "BotId",
     "BotUsername",
     "CallbackQueryData",
     "CallbackQueryDataJson",

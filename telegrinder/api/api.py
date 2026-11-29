@@ -89,6 +89,9 @@ class API(APIMethods):
             self.retryer,
         )
 
+    def __hash__(self) -> int:
+        return hash(self.token)
+
     @cached_property
     def id(self) -> int:
         return self.token.bot_id

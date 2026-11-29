@@ -74,6 +74,7 @@ __all__ = (
     "Attachment",
     "Audio",
     "BaseTranslator",
+    "BotId",
     "BotUsername",
     "CallbackQueryData",
     "CallbackQueryDataJson",

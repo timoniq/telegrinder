@@ -4,7 +4,7 @@ from msgspex import decoder
 from telegrinder.api.api import API, Token
 from telegrinder.api.error import APIError
 from telegrinder.api.response import APIResponse
-from telegrinder.types.objects import User
+from telegrinder.types.objects import BotFullInfo
 
 from .test_utils import with_mocked_api
 
@@ -20,13 +20,24 @@ GET_ME_RAW_RESPONSE = """
     "username": "cute123_bot",
     "can_join_groups": true,
     "can_read_all_group_messages": false,
-    "supports_inline_queries": true
+    "supports_inline_queries": true,
+    "supports_guest_queries": false,
+    "needs_inline_query_location": false,
+    "can_connect_to_business": false,
+    "has_main_web_app": true,
+    "has_topics_enabled": true,
+    "allows_users_to_create_topics": false,
+    "has_topic_sidebar": true,
+    "can_manage_bots": false,
+    "supports_join_request_queries": true,
+    "active_usernames": ["telegrinder"],
+    "inline_query_placeholder": null
   }
 }
 """
 GET_ME_USER_DICT = decoder.decode(GET_ME_RAW_RESPONSE, type=dict)
 GET_ME_API_RESPONSE = decoder.decode(GET_ME_RAW_RESPONSE, type=APIResponse).to_result()
-GET_ME_USER_MODEL = decoder.decode(GET_ME_API_RESPONSE.unwrap(), type=User)
+GET_ME_USER_MODEL = decoder.decode(GET_ME_API_RESPONSE.unwrap(), type=BotFullInfo)
 
 
 @pytest.mark.asyncio()

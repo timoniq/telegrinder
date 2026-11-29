@@ -7,15 +7,15 @@ from telegrinder.api import API, Token
 from telegrinder.api.error import APIError
 from telegrinder.modules import setup_logger
 from telegrinder.rules import Command
-from telegrinder.types.objects import User
+from telegrinder.types import BotFullInfo
 
 configure_dotenv()
 
 
 class DummyAPI(API):
-    _cached_me: User | None = None
+    _cached_me: BotFullInfo | None = None
 
-    async def get_me(self, **other: typing.Any) -> Result[User, APIError]:
+    async def get_me(self, **other: typing.Any) -> Result[BotFullInfo, APIError]:
         if self._cached_me is None:
             match await super().get_me(**other):
                 case Ok(user):
@@ -37,7 +37,7 @@ async def message_handler(message: Message) -> None:
     me = (await api.get_me()).unwrap()
     await message.reply(
         "Hello, my name is {}, my id is {}".format(
-            me.full_name,
+            me.first_name,
             me.id,
         )
     )

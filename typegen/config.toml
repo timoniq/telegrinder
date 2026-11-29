@@ -1932,6 +1932,12 @@ fields = [
 ]
 
 [[generator.objects.fields.annotations.literals]]
+object_name = "BotFullInfo"
+fields = [
+    { name = "is_bot", literals = [true,] }
+]
+
+[[generator.objects.fields.annotations.literals]]
 object_name = "ForceReply"
 fields = [
     { name = "force_reply", literals = [true,] },

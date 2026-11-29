@@ -35,7 +35,7 @@ kb = (
 
 @dp.message(Text("/start") | FuzzyText("hello"))
 async def start(message: Message) -> None:
-    me = (await message.api.get_me()).unwrap().full_name
+    me = (await message.api.get_me()).unwrap().first_name
     await message.answer(f"Hello, {message.from_user.full_name}, im {me} and i work on a webhook server!")
 
 

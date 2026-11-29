@@ -640,9 +640,6 @@ class BotFullInfo(Model, kw_only=True):
     in interpreting it. But it has at most 52 significant bits, so a 64-bit integer
     or double-precision float type are safe for storing this identifier."""
 
-    is_bot: bool = field()
-    """Always True."""
-
     first_name: str = field()
     """Bot's first name."""
 
@@ -683,6 +680,9 @@ class BotFullInfo(Model, kw_only=True):
     """True, if the bot supports join request queries and can be assigned to process
     them."""
 
+    is_bot: Literal[True] = field(default=True)
+    """Always True."""
+
     username: Option[str] = field(default=..., converter=From[str | None])
     """Optional. Bot's username."""
 
@@ -692,6 +692,11 @@ class BotFullInfo(Model, kw_only=True):
     inline_query_placeholder: Option[str] = field(default=..., converter=From[str | None])
     """Optional. Placeholder for inline queries, which is shown in the input field
     after the bot's username; omitted if the default placeholder is used."""
+
+    @magic_property
+    def name(self) -> str:
+        """Alias for bot's first name."""
+        return self.first_name
 
 
 class User(Model, kw_only=True):

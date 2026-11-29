@@ -156,6 +156,13 @@ class _ManagedBotUpdated(ManagedBotUpdated):
         return self.user.id
 
 
+class _BotFullInfo(BotFullInfo):
+    @magic_property
+    def name(self) -> str:
+        """Alias for bot's first name."""
+        return self.first_name
+
+
 class TypeAliases:
     type RichTexts = typing.Annotated[list[RichText], list]
     type RichText = Sum[
