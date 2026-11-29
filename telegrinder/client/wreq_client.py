@@ -1,14 +1,15 @@
 import dataclasses
 import datetime
 import pathlib
-import sys
+import platform
+import types
 import typing
 from contextlib import suppress
 from http import HTTPStatus
 
 import certifi
 from nodnod.utils.aio import awaitable_noop
-from wreq import DnsOptions, exceptions, wreq
+from wreq import DnsOptions, TlsVersion, exceptions, wreq
 
 from telegrinder.__meta__ import __version__
 from telegrinder.client.abc import ABCClient, Response
@@ -18,7 +19,8 @@ from telegrinder.tools.fullname import fullname
 if typing.TYPE_CHECKING:
     from wreq.wreq import ClientConfig, Request
 
-type Data = dict[str, typing.Any] | wreq.Multipart
+type BodyGen = types.GeneratorType[bytes, str, typing.Any] | types.AsyncGeneratorType[bytes, str]
+type Data = str | bytes | typing.Mapping[str, typing.Any] | wreq.Multipart | BodyGen
 type Method = typing.Literal["GET", "HEAD", "POST", "PUT", "DELETE", "OPTIONS", "TRACE", "PATCH"]
 
 _METHODS_MAP: typing.Final[dict[Method, wreq.Method]] = {
@@ -31,16 +33,16 @@ _METHODS_MAP: typing.Final[dict[Method, wreq.Method]] = {
     "TRACE": wreq.Method.TRACE,
     "PATCH": wreq.Method.PATCH,
 }
-USER_AGENT: typing.Final = "CPython/{}.{}; wreq; Telegrinder/{}".format(
-    sys.version_info.major,
-    sys.version_info.minor,
+USER_AGENT: typing.Final = "{}/{}; Telegrinder/{}".format(
+    platform.python_implementation(),
+    platform.python_version(),
     __version__,
 )
 DEFAULT_CONNECTION_TIMEOUT: typing.Final = datetime.timedelta(seconds=60)
 DEFAULT_READ_TIMEOUT: typing.Final = datetime.timedelta(seconds=60)
 DEFAULT_TIMEOUT: typing.Final = datetime.timedelta(seconds=60)
 DEFAULT_HTTP2_MAX_RETRIES: typing.Final = 10
-DEFAULT_ZSTD: typing.Final = True
+DEFAULT_ZSTD: typing.Final = False
 DEFAULT_GZIP: typing.Final = True
 DEFAULT_VERIFY: typing.Final = pathlib.Path(certifi.where())
 DEFAULT_ALLOW_REDIRECTS: typing.Final = True
@@ -55,6 +57,9 @@ DEFAULT_TCP_REUSEADDR: typing.Final = True
 DEFAULT_CONNECTION_POOL_IDLE_TIMEOUT: typing.Final = datetime.timedelta(seconds=60)
 DEFAULT_CONNECTION_POOL_CONNECTIONS: typing.Final = 32
 CONNECTION_POOL_MAX_SIZE: typing.Final = DEFAULT_CONNECTION_POOL_CONNECTIONS * 2
+DEFAULT_TLS_MIN_VERSION: typing.Final = TlsVersion.TLS_1_3
+DEFAULT_TLS_MAX_VERSION: typing.Final = DEFAULT_TLS_MIN_VERSION
+DEFAULT_REQUEST_HTTP_VERSION: typing.Final = wreq.Version.HTTP_2
 
 
 @dataclasses.dataclass(frozen=True, slots=True)
@@ -76,7 +81,7 @@ class WreqMultipartBuilder:
 
 
 class WreqClient(ABCClient):
-    __slots__ = ("_timeout", "_client")
+    __slots__ = ("_request_version", "_request_zstd", "_request_gzip", "_timeout", "_client")
 
     CONNECTION_TIMEOUT_ERRORS: typing.ClassVar = (
         TimeoutError,
@@ -86,14 +91,13 @@ class WreqClient(ABCClient):
         exceptions.ConnectionError,
         exceptions.ProxyConnectionError,
         exceptions.ConnectionResetError,
-        exceptions.TlsError,
         exceptions.RequestError,
     )
 
     def __init__(
         self,
         *,
-        request_version: wreq.Version = wreq.Version.HTTP_2,
+        request_version: wreq.Version = DEFAULT_REQUEST_HTTP_VERSION,
         request_zstd: bool = DEFAULT_ZSTD,
         request_gzip: bool = DEFAULT_GZIP,
         use_system_dns: bool = True,
@@ -120,6 +124,8 @@ class WreqClient(ABCClient):
         params.setdefault("pool_max_idle_per_host", DEFAULT_CONNECTION_POOL_CONNECTIONS)
         params.setdefault("pool_max_size", CONNECTION_POOL_MAX_SIZE)
         params.setdefault("dns_options", DnsOptions(system_dns=use_system_dns))
+        params.setdefault("tls_min_version", DEFAULT_TLS_MIN_VERSION)
+        params.setdefault("tls_max_version", DEFAULT_TLS_MAX_VERSION)
 
         self._request_version = request_version
         self._request_zstd = request_zstd
@@ -163,11 +169,13 @@ class WreqClient(ABCClient):
         if data is not None:
             if isinstance(data, wreq.Multipart):
                 kwargs["multipart"] = data
-            else:
+            elif isinstance(data, typing.Mapping):
                 kwargs["json"] = data
+            else:
+                kwargs["body"] = data
 
         if (json_body := kwargs.pop("json", None)) is not None:
-            kwargs["body"] = json.dumpb(json_body)
+            kwargs["body"] = json.dumpb(json_body) if not isinstance(json_body, bytes) else json_body
 
         async with self._client.request(method=_METHODS_MAP[method], url=url, **kwargs) as response:
             return Response(
