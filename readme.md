@@ -27,12 +27,12 @@
 </p>
 
 
-* Type hinted & [type functional](https://luwqz1.github.io/telegrinder-docs-website/tutorial/functional-bits)
+* Type hinted & [type functional](https://telegrinder.dev/tutorial/functional-bits)
 * Customizable and extensible
 * Fast models built on [msgspec](https://github.com/jcrist/msgspec)
 * API client powered by fast [wreq](https://github.com/0x676e67/wreq-python) library
 * Both low-level and high-level API
-* Convenient [dependency injection](https://luwqz1.github.io/telegrinder-docs-website/tutorial/nodes) via nodes
+* Convenient [dependency injection](https://telegrinder.dev/tutorial/nodes) via nodes
 * <details> <summary>A variety of state management tools</summary><p>○ <a href="https://github.com/timoniq/telegrinder/blob/dev/examples/blueprint_bot/handlers/with_enum.py#L18">waiter machine</a> for runtime inline short state funneling<br>○  <a href="https://github.com/timoniq/telegrinder/blob/dev/examples/state_mutator_player.py">state mutator</a> to declare complex state sets</p></details>
 
 Basic example:
@@ -78,9 +78,9 @@ poetry add git+https://github.com/timoniq/telegrinder@dev
 pip install git+https://github.com/timoniq/telegrinder@dev
 ```
 
-# Documentation
+# [Documentation](https://telegrinder.dev)
 
-[**Tutorial 📖**](https://luwqz1.github.io/telegrinder-docs-website)
+Read [**tutorial**](https://telegrinder.dev/tutorial) 📖
 
 # Community
 
@@ -94,13 +94,13 @@ Copyright © 2024 [luwqz1](https://github.com/luwqz1)
 
 # Contributors
 
-<p>
-    <img src="https://arseny.neocities.org/assets/te_agradezco.png" height="50px" style="vertical-align: middle;">
-</p>
+<a href="https://arseny.neocities.org/music">
+  <img src="https://arseny.neocities.org/assets/te_agradezco.png" height="80px" style="vertical-align: middle;">
+</a>
 
 \
 <a href="https://github.com/timoniq/telegrinder/graphs/contributors">
  <img src="https://contributors-img.web.app/image?repo=timoniq/telegrinder"/>
 </a>
 
-We welcome your pull requests ([contrubution notes](https://github.com/timoniq/telegrinder/blob/dev/contributing.md)). Telegrinder is built by the community!
+We welcome [your pull requests](https://github.com/timoniq/telegrinder/blob/dev/contributing.md). Telegrinder is built by the community!
